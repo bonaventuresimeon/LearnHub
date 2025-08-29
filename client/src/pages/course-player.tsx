@@ -31,9 +31,9 @@ export default function CoursePlayer() {
       
       const updatedEnrollment = {
         ...enrollment,
-        completedLessons: [...enrollment.completedLessons, data.lessonId],
+        completedLessons: [...(enrollment.completedLessons || []), data.lessonId],
         progress: data.progress,
-        timeSpent: enrollment.timeSpent + 30, // Add 30 minutes
+        timeSpent: (enrollment.timeSpent || 0) + 30, // Add 30 minutes
       };
 
       return apiRequest("PATCH", `/api/enrollments/${enrollment.id}`, updatedEnrollment);
@@ -57,8 +57,8 @@ export default function CoursePlayer() {
   const handleLessonComplete = (lessonId: string) => {
     if (!course || !enrollment) return;
 
-    const completedCount = enrollment.completedLessons.length + 1;
-    const progress = Math.round((completedCount / course.lessons.length) * 100);
+    const completedCount = (enrollment.completedLessons || []).length + 1;
+    const progress = Math.round((completedCount / (course.lessons || []).length) * 100);
 
     updateProgressMutation.mutate({ lessonId, progress });
   };
@@ -100,9 +100,9 @@ export default function CoursePlayer() {
       <div className="pt-24 px-6 max-w-7xl mx-auto">
         <VideoPlayer
           course={course}
-          currentLessonId={enrollment?.currentLessonId}
-          progress={enrollment?.progress}
-          timeSpent={enrollment?.timeSpent}
+          currentLessonId={enrollment?.currentLessonId || undefined}
+          progress={enrollment?.progress || undefined}
+          timeSpent={enrollment?.timeSpent || undefined}
           onLessonComplete={handleLessonComplete}
         />
       </div>

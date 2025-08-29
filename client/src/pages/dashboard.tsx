@@ -117,7 +117,7 @@ export default function Dashboard() {
                                   {renderStars(review.rating)}
                                 </div>
                                 <span className="text-sm text-muted-foreground" data-testid={`text-review-date-${review.id}`}>
-                                  {formatTimeAgo(review.createdAt)}
+                                  {formatTimeAgo(review.createdAt || new Date())}
                                 </span>
                               </div>
                               <p className="text-muted-foreground text-sm mb-2" data-testid={`text-review-comment-${review.id}`}>

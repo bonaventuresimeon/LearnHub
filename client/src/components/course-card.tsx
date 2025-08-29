@@ -83,7 +83,7 @@ export default function CourseCard({ course, delay = 0, onEnroll }: CourseCardPr
           <div className="flex items-center text-yellow-500">
             <Star className="h-3 w-3 fill-current" />
             <span className="ml-1 text-sm text-muted-foreground" data-testid={`text-rating-${course.id}`}>
-              {course.rating} ({course.reviewCount.toLocaleString()})
+              {course.rating} ({(course.reviewCount || 0).toLocaleString()})
             </span>
           </div>
         </div>

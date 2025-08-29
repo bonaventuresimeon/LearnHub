@@ -1,5 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
+import { registerUploadRoutes } from "./upload-routes";
+import { initializeAWSServices } from "./aws";
 import { setupVite, serveStatic, log } from "./vite";
 
 const app = express();
@@ -37,7 +39,11 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  // Initialize AWS services
+  initializeAWSServices();
+  
   const server = await registerRoutes(app);
+  registerUploadRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;

@@ -261,6 +261,8 @@ export class MemStorage implements IStorage {
     const user: User = { 
       ...insertUser, 
       id,
+      avatar: insertUser.avatar || null,
+      preferences: insertUser.preferences || null,
       enrolledCourses: 0,
       completedCourses: 0,
       learningHours: 0,
@@ -293,6 +295,8 @@ export class MemStorage implements IStorage {
     const course: Course = { 
       ...insertCourse, 
       id,
+      instructorAvatar: insertCourse.instructorAvatar || null,
+      price: insertCourse.price || null,
       rating: 0,
       reviewCount: 0,
       createdAt: new Date()
@@ -308,7 +312,7 @@ export class MemStorage implements IStorage {
         course.title.toLowerCase().includes(query.toLowerCase()) ||
         course.description.toLowerCase().includes(query.toLowerCase()) ||
         course.instructor.toLowerCase().includes(query.toLowerCase()) ||
-        course.tags.some(tag => tag.toLowerCase().includes(query.toLowerCase()));
+        (course.tags || []).some(tag => tag.toLowerCase().includes(query.toLowerCase()));
       
       const matchesCategory = !category || course.category === category;
       
@@ -350,6 +354,7 @@ export class MemStorage implements IStorage {
       id,
       progress: 0,
       completedLessons: [],
+      currentLessonId: null,
       timeSpent: 0,
       lastAccessed: new Date(),
       completed: false,
@@ -375,13 +380,13 @@ export class MemStorage implements IStorage {
 
   async getReviews(): Promise<Review[]> {
     return Array.from(this.reviews.values())
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+      .sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
   }
 
   async getCourseReviews(courseId: string): Promise<Review[]> {
     return Array.from(this.reviews.values())
       .filter(r => r.courseId === courseId)
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+      .sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
   }
 
   async createReview(insertReview: InsertReview): Promise<Review> {
@@ -390,6 +395,7 @@ export class MemStorage implements IStorage {
       ...insertReview, 
       id,
       helpful: 0,
+      comment: insertReview.comment || null,
       createdAt: new Date()
     };
     this.reviews.set(id, review);
@@ -399,7 +405,7 @@ export class MemStorage implements IStorage {
   async getUserAchievements(userId: string): Promise<Achievement[]> {
     return Array.from(this.achievements.values())
       .filter(a => a.userId === userId)
-      .sort((a, b) => b.earnedAt.getTime() - a.earnedAt.getTime());
+      .sort((a, b) => (b.earnedAt?.getTime() || 0) - (a.earnedAt?.getTime() || 0));
   }
 
   async createAchievement(insertAchievement: InsertAchievement): Promise<Achievement> {
@@ -425,10 +431,10 @@ export class MemStorage implements IStorage {
     }
 
     return {
-      enrolledCourses: user.enrolledCourses,
-      completedCourses: user.completedCourses,
-      learningHours: user.learningHours,
-      currentStreak: user.currentStreak
+      enrolledCourses: user.enrolledCourses || 0,
+      completedCourses: user.completedCourses || 0,
+      learningHours: user.learningHours || 0,
+      currentStreak: user.currentStreak || 0
     };
   }
 
@@ -471,7 +477,14 @@ export class MemStorage implements IStorage {
 
   async addUserProgress(insertProgress: InsertUserProgress): Promise<UserProgress> {
     const id = randomUUID();
-    const progress: UserProgress = { ...insertProgress, id };
+    const progress: UserProgress = { 
+      ...insertProgress, 
+      id,
+      minutesLearned: insertProgress.minutesLearned || 0,
+      lessonsCompleted: insertProgress.lessonsCompleted || 0,
+      coursesStarted: insertProgress.coursesStarted || 0,
+      coursesCompleted: insertProgress.coursesCompleted || 0
+    };
     this.userProgress.set(id, progress);
     return progress;
   }

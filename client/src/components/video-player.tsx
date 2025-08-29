@@ -24,9 +24,9 @@ export default function VideoPlayer({
   const [currentTime, setCurrentTime] = useState(754); // 12:34 in seconds
   const [duration] = useState(1458); // 24:18 in seconds
 
-  const currentLesson = course.lessons.find(l => l.id === currentLessonId) || course.lessons[0];
-  const completedLessons = course.lessons.filter(l => l.completed).length;
-  const totalLessons = course.lessons.length;
+  const currentLesson = (course.lessons || []).find(l => l.id === currentLessonId) || (course.lessons || [])[0];
+  const completedLessons = (course.lessons || []).filter(l => l.completed).length;
+  const totalLessons = (course.lessons || []).length;
   const completionPercentage = Math.round((completedLessons / totalLessons) * 100);
 
   const formatTime = (seconds: number) => {
@@ -187,7 +187,7 @@ export default function VideoPlayer({
               <h4 className="font-semibold mb-4 text-card-foreground">Course Playlist</h4>
               
               <div className="space-y-3 max-h-60 overflow-y-auto" data-testid="playlist-lessons">
-                {course.lessons.map((lesson, index) => (
+                {(course.lessons || []).map((lesson, index) => (
                   <div 
                     key={lesson.id}
                     className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors group ${

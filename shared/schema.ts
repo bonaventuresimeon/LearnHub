@@ -14,7 +14,7 @@ export const users = pgTable("users", {
     categories: string[];
     difficulty: string;
     learningGoals: string[];
-  }>().default({}),
+  }>().default(sql`'{}'::jsonb`),
   enrolledCourses: integer("enrolled_courses").default(0),
   completedCourses: integer("completed_courses").default(0),
   learningHours: integer("learning_hours").default(0),
